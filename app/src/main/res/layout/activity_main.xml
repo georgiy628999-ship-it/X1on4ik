@@ -7,13 +7,19 @@
 
     <EditText
         android:id="@+id/urlInput"
-        android:hint="GitHub raw URL (или оставь пустым для Releases)"
+        android:hint="GitHub raw URL (.so) — пусто = Releases API"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 
     <EditText
         android:id="@+id/tokenInput"
         android:hint="GitHub token (если приватный)"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnSave"
+        android:text="Сохранить"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 
@@ -26,6 +32,13 @@
     <Button
         android:id="@+id/btnLaunch"
         android:text="Launch Standoff 2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <ProgressBar
+        android:id="@+id/progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:max="100"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 
