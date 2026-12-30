@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SRC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set(IMGUI ${SRC}/includes/draw/ImGui)
+set(IMGUI ${SRC}/includes/internal/ImGui)
 
 set(IMGUI_SRC
     ${IMGUI}/imgui.cpp
@@ -33,11 +33,14 @@ target_include_directories(x1on4ik_free PRIVATE
     ${SRC}
     ${SRC}/includes
     ${SRC}/includes/draw
-    ${SRC}/includes/draw/ImGui
-    ${SRC}/includes/draw/ImGui/backends
+    ${SRC}/includes/internal
+    ${SRC}/includes/internal/ImGui
+    ${SRC}/includes/internal/ImGui/backends
     ${SRC}/includes/fonts
     ${SRC}/includes/fonts/menu
     ${SRC}/includes/fonts/esp
+    ${IMGUI}
+    ${IMGUI}/backends
 )
 
 target_link_libraries(x1on4ik_free
