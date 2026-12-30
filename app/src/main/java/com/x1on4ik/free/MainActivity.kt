@@ -102,10 +102,25 @@ class MainActivity : AppCompatActivity() {
                 }
                 appendLog("Скопировано в $tmp")
 
-                appendLog("SO2 не запущен — запуск с LD_PRELOAD")
-                if (Injector.launchWithPreload(this@MainActivity, tmp)) appendLog("Запущено с LD_PRELOAD")
-                else { appendLog("Запуск не удался"); return@withContext false }
-                true
+                if (!Injector.isGameRunning()) {
+                    appendLog("SO2 не запущен — запускаю игру...")
+                    Injector.launchGame(this@MainActivity)
+                    appendLog("Жду 20 секунд, пока игра загрузится...")
+                    Thread.sleep(20000)
+                }
+
+                var ok = false
+                for (attempt in 1..10) {
+                    appendLog("Инжект, попытка $attempt...")
+                    if (Injector.injectRunning(tmp)) { ok = true; break }
+                    Thread.sleep(2000)
+                }
+                if (!ok) appendLog("Инжект не удался")
+
+                RootUtils.deleteFile(tmp)
+                appendLog("Удалён $tmp")
+
+                ok
             }
             appendLog(if (ok) "Готово" else "Ошибка")
         }

@@ -8,30 +8,16 @@ object Injector {
     const val PKG = "com.axlebolt.standoff2"
     const val LIB_NAME = "libx1on4ik_free.so"
 
-    fun isGameRunning(): Boolean {
-        val (_, out) = RootUtils.shell("pidof $PKG")
-        return out.trim().isNotEmpty()
-    }
+    external fun nativeInject(pkg: String, libPath: String): Int
+    external fun nativeIsRunning(pkg: String): Boolean
+
+    init { System.loadLibrary("x1on4ik_inject") }
+
+    fun isGameRunning(): Boolean = nativeIsRunning(PKG)
 
     fun injectRunning(libPath: String): Boolean {
         RootUtils.disableSelinux()
-        val (_, out) = RootUtils.shell("su -c 'kill -0 \$(pidof $PKG)' ; echo \$?")
-        val rc = RootUtils.shell("LD_PRELOAD=$libPath true").first
-        return rc == 0
-    }
-
-    fun launchWithPreload(ctx: Context, libPath: String): Boolean {
-        val tmp = "/data/local/tmp/$LIB_NAME"
-        if (!RootUtils.copyToTmp(libPath, tmp)) return false
-        RootUtils.shell("chmod 755 $tmp")
-        RootUtils.shell("chown root:root $tmp")
-        RootUtils.shell("am force-stop $PKG")
-        Thread.sleep(500)
-
-        val intent = ctx.packageManager.getLaunchIntentForPackage(PKG) ?: return false
-        val comp = intent.component?.flattenToShortString() ?: return false
-
-        val (rc, _) = RootUtils.shell("LD_PRELOAD=$tmp am start -n $comp --user 0")
+        val rc = nativeInject(PKG, libPath)
         return rc == 0
     }
 
