@@ -102,15 +102,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 appendLog("Скопировано в $tmp")
 
-                if (Injector.isGameRunning()) {
-                    appendLog("SO2 запущен — инжект через ptrace")
-                    if (Injector.injectRunning(tmp)) appendLog("Инжект успешен")
-                    else { appendLog("Инжект не удался"); return@withContext false }
-                } else {
-                    appendLog("SO2 не запущен — запуск с LD_PRELOAD")
-                    if (Injector.launchWithPreload(this@MainActivity, tmp)) appendLog("Запущено с LD_PRELOAD")
-                    else { appendLog("Запуск не удался"); return@withContext false }
-                }
+                appendLog("SO2 не запущен — запуск с LD_PRELOAD")
+                if (Injector.launchWithPreload(this@MainActivity, tmp)) appendLog("Запущено с LD_PRELOAD")
+                else { appendLog("Запуск не удался"); return@withContext false }
                 true
             }
             appendLog(if (ok) "Готово" else "Ошибка")
