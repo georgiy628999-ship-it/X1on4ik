@@ -1,4 +1,3 @@
-cat > ~/X1on4ik/cheat/CMakeLists.txt << 'EOF'
 cmake_minimum_required(VERSION 3.22.1)
 project(x1on4ik_free)
 
@@ -50,4 +49,3 @@ target_link_libraries(x1on4ik_free
 )
 
 target_compile_options(x1on4ik_free PRIVATE -O2 -fvisibility=hidden)
-EOF
