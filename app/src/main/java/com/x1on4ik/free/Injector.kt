@@ -2,12 +2,11 @@ package com.x1on4ik.free
 
 import android.content.Context
 import android.content.Intent
-import android.os.Build
-import java.io.File
+import android.content.pm.PackageManager
 
 object Injector {
-    private const val PKG = "com.axlebolt.standoff2"
-    private const val LIB_NAME = "libX1on4ik_free.so"   // ← поменяй под своё имя
+    const val PKG = "com.axlebolt.standoff2"
+    const val LIB_NAME = "libx1on4ik_free.so"
 
     external fun nativeInject(pkg: String, libPath: String): Int
     external fun nativeIsRunning(pkg: String): Boolean
@@ -16,30 +15,38 @@ object Injector {
 
     fun isGameRunning(): Boolean = nativeIsRunning(PKG)
 
-    /** Инжект в уже запущенный процесс (вариант B) */
-    fun injectRunning(ctx: Context, libPath: String): Boolean {
-        val f = File(libPath)
-        if (!f.exists()) return false
+    fun injectRunning(libPath: String): Boolean {
         RootUtils.disableSelinux()
         val rc = nativeInject(PKG, libPath)
         return rc == 0
     }
 
-    /** Запуск игры с LD_PRELOAD (вариант A) */
-    fun launchWithPreload(ctx: Context, libPath: String) {
+    fun launchWithPreload(ctx: Context, libPath: String): Boolean {
         val tmp = "/data/local/tmp/$LIB_NAME"
-        RootUtils.copyToTmp(libPath, tmp)
+        if (!RootUtils.copyToTmp(libPath, tmp)) return false
+        RootUtils.shell("chmod 755 $tmp")
+        RootUtils.shell("chown root:root $tmp")
         RootUtils.shell("am force-stop $PKG")
-        val intent = ctx.packageManager.getLaunchIntentForPackage(PKG)
-            ?: return
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        // LD_PRELOAD через am start
-        RootUtils.shell("LD_PRELOAD=$tmp am start -n ${intent.component?.flattenToShortString()}")
+        Thread.sleep(500)
+
+        val intent = ctx.packageManager.getLaunchIntentForPackage(PKG) ?: return false
+        val comp = intent.component?.flattenToShortString() ?: return false
+
+        val (rc, out) = RootUtils.shell(
+            "LD_PRELOAD=$tmp am start -n $comp --user 0"
+        )
+        return rc == 0
     }
 
-    fun launchGame(ctx: Context) {
-        val intent = ctx.packageManager.getLaunchIntentForPackage(PKG) ?: return
+    fun launchGame(ctx: Context): Boolean {
+        val intent = ctx.packageManager.getLaunchIntentForPackage(PKG) ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(intent)
+        return true
     }
+
+    fun isGameInstalled(ctx: Context): Boolean = try {
+        ctx.packageManager.getPackageInfo(PKG, 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) { false }
 }
