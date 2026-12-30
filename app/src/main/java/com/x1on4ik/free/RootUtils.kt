@@ -23,16 +23,6 @@ object RootUtils {
         return rc == 0
     }
 
-    fun disableSelinux() {
-        shell("setenforce 0")
-    }
-
-    fun deleteFile(path: String) {
-        shell("rm -f '$path'")
-    }
-
-    fun isSelinuxEnforcing(): Boolean {
-        val (_, out) = shell("getenforce")
-        return out.trim().equals("Enforcing", ignoreCase = true)
-    }
+    fun disableSelinux() { shell("setenforce 0") }
+    fun deleteFile(path: String) { shell("rm -f '$path'") }
 }
