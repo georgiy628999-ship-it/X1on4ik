@@ -10,7 +10,6 @@ object Downloader {
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(120, TimeUnit.SECONDS)
         .followRedirects(true)
-        .followSslRedirects(true)
         .build()
 
     fun latestReleaseAssetUrl(repo: String, token: String? = null): String? {
