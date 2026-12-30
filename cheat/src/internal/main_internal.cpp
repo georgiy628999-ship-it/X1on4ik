@@ -209,7 +209,6 @@ EGLBoolean hook_eglSwapBuffers(EGLDisplay dpy, EGLSurface surf) {
     trig_cfg.min_delay_ms = cfg::trigger::min_delay_ms;
     trig_cfg.max_delay_ms = cfg::trigger::max_delay_ms;
     trig_cfg.hold_ms = cfg::trigger::hold_ms;
-    trig_cfg.max_distance_m = cfg::esp::range;
     g_game.set_trigger_config(trig_cfg);
     g_game.tick(fw, fh, now, false);
 
