@@ -26,8 +26,8 @@ namespace font_assets {
 #include "fonts/esp/esp.h"
 }  // namespace font_assets
 
-#include "../esp/esp_config.h"
-#include "../esp/renderer.h"
+#include "../func/esp_config.h"
+#include "../func/renderer.h"
 #include "../game/ext_game.h"
 #include "../platform/log.h"
 #include "../ui_new/bar.hpp"
