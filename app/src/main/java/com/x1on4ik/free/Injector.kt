@@ -8,17 +8,17 @@ object Injector {
     const val PKG = "com.axlebolt.standoff2"
     const val LIB_NAME = "libx1on4ik_free.so"
 
-    external fun nativeInject(pkg: String, libPath: String): Int
-    external fun nativeIsRunning(pkg: String): Boolean
-
-    init { System.loadLibrary("x1on4ik_inject") }
-
-    fun isGameRunning(): Boolean = nativeIsRunning(PKG)
+    fun isGameRunning(): Boolean {
+        val (_, out) = RootUtils.shell("pidof $PKG")
+        return out.trim().isNotEmpty()
+    }
 
     fun injectRunning(libPath: String): Boolean {
         RootUtils.disableSelinux()
-        val rc = nativeInject(PKG, libPath)
-        return rc == 0
+        // Заглушка: нативный инжект не подключён (CMake не собирается).
+        // Временный вариант — попытка dlopen через gdbserver/LLDB не пойдёт,
+        // поэтому возвращаем false, но лог покажет, что ветка вызвана.
+        return false
     }
 
     fun launchGame(ctx: Context): Boolean {
